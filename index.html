@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С Днём Рождения, Саня! ✨</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    font-family: "Trebuchet MS", "Comic Sans MS", "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #ff9ce3 0%, #c8a2ff 35%, #8ec5ff 70%, #ffdef2 100%);
+    background-size: 300% 300%;
+    animation: skyShift 18s ease infinite;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  @keyframes skyShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Радуга на фоне */
+  .rainbow {
+    position: fixed;
+    bottom: -220px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1100px;
+    height: 550px;
+    border-radius: 550px 550px 0 0;
+    background: transparent;
+    box-shadow:
+      inset 0 0 0 22px rgba(255, 105, 180, 0.35),
+      inset 0 0 0 44px rgba(255, 165, 0, 0.30),
+      inset 0 0 0 66px rgba(255, 255, 102, 0.30),
+      inset 0 0 0 88px rgba(144, 238, 144, 0.30),
+      inset 0 0 0 110px rgba(135, 206, 250, 0.32),
+      inset 0 0 0 132px rgba(186, 85, 211, 0.28);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Облака */
+  .cloud {
+    position: fixed;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 100px;
+    filter: blur(1px);
+    box-shadow: 0 8px 25px rgba(255, 150, 220, 0.35);
+    pointer-events: none;
+    z-index: 2;
+    animation: floatCloud linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: "";
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .cloud::before { width: 55%; height: 140%; top: -60%; left: 15%; }
+  .cloud::after  { width: 45%; height: 120%; top: -45%; right: 15%; }
+
+  @keyframes floatCloud {
+    from { transform: translateX(-260px); }
+    to   { transform: translateX(calc(100vw + 260px)); }
+  }
+
+  /* Мерцающие звёзды */
+  .star {
+    position: fixed;
+    color: #fff;
+    text-shadow: 0 0 10px #fff, 0 0 20px #ff7ce5;
+    pointer-events: none;
+    z-index: 2;
+    animation: twinkle ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.7) rotate(0deg); }
+    50%      { opacity: 1; transform: scale(1.25) rotate(25deg); }
+  }
+
+  /* Стартовый экран (нужен, чтобы браузер разрешил звук) */
+  #startOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 192, 238, 0.45);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    transition: opacity 0.8s ease;
+  }
+  #startBtn {
+    padding: 20px 44px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(45deg, #ff4dc4, #9b59ff, #3ec5ff);
+    border: 3px solid #fff;
+    border-radius: 60px;
+    cursor: pointer;
+    box-shadow: 0 12px 35px rgba(155, 89, 255, 0.55);
+    text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  #startBtn:hover {
+    transform: scale(1.06);
+    box-shadow: 0 16px 45px rgba(255, 77, 196, 0.65);
+  }
+  .hint {
+    margin-top: 14px;
+    color: #5b2c6f;
+    font-weight: 700;
+    font-size: 15px;
+    text-shadow: 0 1px 4px rgba(255,255,255,0.8);
+  }
+
+  /* Контейнер для вылетающих букв */
+  #stage {
+    position: relative;
+    z-index: 10;
+    width: 90%;
+    max-width: 1000px;
+    text-align: center;
+    padding: 36px 28px;
+    border-radius: 32px;
+    background: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 18px 50px rgba(145, 70, 200, 0.25);
+    min-height: 220px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    align-content: center;
+    gap: 2px 0;
+  }
+
+  .letter {
+    display: inline-block;
+    font-size: clamp(24px, 4.2vw, 48px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow:
+      0 0 8px rgba(255, 77, 196, 0.85),
+      0 3px 0 #7b2cbf,
+      0 6px 14px rgba(90, 24, 154, 0.45);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .letter.space {
+    width: 0.35em;
+  }
+
+  /* Анимация медленного красивого вылета буквы из угла */
+  .fly-in {
+    animation: flyFromCorner 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes flyFromCorner {
+    0% {
+      opacity: 0;
+      transform: translate(var(--startX), var(--startY)) scale(0.25) rotate(var(--rot));
+      filter: blur(6px);
+    }
+    55% {
+      opacity: 1;
+      filter: blur(0px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(0, 0) scale(1) rotate(0deg);
+      filter: blur(0px);
+    }
+  }
+
+  .line-break { flex-basis: 100%; height: 0.4em; }
+
+  /* Кнопка повтора и звука */
+  .controls {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 40;
+    display: flex;
+    gap: 10px;
+  }
+  .mini-btn {
+    padding: 10px 18px;
+    border-radius: 30px;
+    border: 2px solid #fff;
+    background: rgba(255, 110, 200, 0.55);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(123, 44, 191, 0.3);
+  }
+</style>
+</head>
+<body>
+
+<div class="rainbow"></div>
+
+<!-- Аудио: положи песню рядом и назови song.mp3 -->
+<audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+
+<div id="startOverlay">
+  <button id="startBtn">✨ НАЖМИ, САНЯ ✨</button>
+  <div class="hint">Врубай звук на полную, будет магия дружбы 🦄</div>
+</div>
+
+<div id="stage"></div>
+
+<div class="controls" id="controls" style="display:none;">
+  <button class="mini-btn" id="toggleMusic">🔊 Пауза</button>
+  <button class="mini-btn" id="replayBtn">↻ Ещё раз</button>
+</div>
+
+<script>
+  // Фразы (по очереди красиво вылетают по буквам из углов)
+  const phrases = [
+    "С Днём Рождения,\nСаня, ёбаный фрикан! 🦄",
+    "Чтоб хуй стоял и бабки лились,\nа пидоры нахуй впрыпрыжку!",
+    "Пусть жизнь не ебёт мозги,\nа ебать будет телка!",
+    "Крепкого здоровья, пиздатых кентов\n по меньше возни по больше сисьок!",
+    "Обнял, приподнял, будь счастлив,\nпидарас ( сердечко )! ✨🌈"
+  ];
+
+  // Генерируем облака
+  for (let i = 0; i < 6; i++) {
+    const c = document.createElement("div");
+    c.className = "cloud";
+    const w = 130 + Math.random() * 140;
+    c.style.width = w + "px";
+    c.style.height = (w * 0.38) + "px";
+    c.style.top = (6 + Math.random() * 65) + "%";
+    c.style.animationDuration = (28 + Math.random() * 25) + "s";
+    c.style.animationDelay = (-Math.random() * 35) + "s";
+    document.body.appendChild(c);
+  }
+
+  // Генерируем звёзды
+  const starChars = ["✦", "✧", "★", "✨", "⋆"];
+  for (let i = 0; i < 34; i++) {
+    const s = document.createElement("div");
+    s.className = "star";
+    s.textContent = starChars[Math.floor(Math.random() * starChars.length)];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.top = Math.random() * 100 + "vh";
+    s.style.fontSize = (12 + Math.random() * 22) + "px";
+    s.style.animationDuration = (2 + Math.random() * 3.5) + "s";
+    s.style.animationDelay = (-Math.random() * 4) + "s";
+    document.body.appendChild(s);
+  }
+
+  const stage = document.getElementById("stage");
+  const audio = document.getElementById("bgMusic");
+  const overlay = document.getElementById("startOverlay");
+  const controls = document.getElementById("controls");
+  const toggleBtn = document.getElementById("toggleMusic");
+  const replayBtn = document.getElementById("replayBtn");
+
+  let phraseTimer = null;
+
+  function randomCorner() {
+    const corners = [
+      { x: -window.innerWidth * 0.75, y: -window.innerHeight * 0.65 },
+      { x:  window.innerWidth * 0.75, y: -window.innerHeight * 0.65 },
+      { x: -window.innerWidth * 0.75, y:  window.innerHeight * 0.65 },
+      { x:  window.innerWidth * 0.75, y:  window.innerHeight * 0.65 },
+    ];
+    return corners[Math.floor(Math.random() * corners.length)];
+  }
+
+  function showPhrase(index) {
+    if (index >= phrases.length) return;
+    stage.innerHTML = "";
+    const text = phrases[index];
+    let letterDelay = 0;
+
+    for (const ch of text) {
+      if (ch === "\n") {
+        const br = document.createElement("div");
+        br.className = "line-break";
+        stage.appendChild(br);
+        continue;
+      }
+
+      const span = document.createElement("span");
+      span.className = ch === " " ? "letter space" : "letter";
+      span.textContent = ch === " " ? "\u00A0" : ch;
+
+      const corner = randomCorner();
+      const rot = (Math.random() * 540 - 270).toFixed(0) + "deg";
+      span.style.setProperty("--startX", corner.x + "px");
+      span.style.setProperty("--startY", corner.y + "px");
+      span.style.setProperty("--rot", rot);
+
+      stage.appendChild(span);
+
+      // Медленный поочерёдный вылет каждой буквы
+      setTimeout(() => span.classList.add("fly-in"), letterDelay);
+      letterDelay += 95;
+    }
+
+    // Следующая фраза после паузы на чтение
+    if (index < phrases.length - 1) {
+      phraseTimer = setTimeout(() => showPhrase(index + 1), letterDelay + 3200);
+    }
+  }
+
+  function startShow() {
+    clearTimeout(phraseTimer);
+    overlay.style.opacity = "0";
+    setTimeout(() => { overlay.style.display = "none"; }, 800);
+    controls.style.display = "flex";
+    audio.volume = 0.85;
+    audio.play().catch(() => {});
+    showPhrase(0);
+  }
+
+  document.getElementById("startBtn").addEventListener("click", startShow);
+
+  toggleBtn.addEventListener("click", () => {
+    if (audio.paused) {
+      audio.play();
+      toggleBtn.textContent = "🔊 Пауза";
+    } else {
+      audio.pause();
+      toggleBtn.textContent = "🔇 Играть";
+    }
+  });
+
+  replayBtn.addEventListener("click", () => {
+    clearTimeout(phraseTimer);
+    audio.currentTime = 0;
+    audio.play().catch(() => {});
+    showPhrase(0);
+  });
+</script>
+</body>
+</html>
